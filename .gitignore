@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# 仮想環境
+venv/
+myenv/
+
+# 環境変数 Secret / credential files
+*.env
+*.age
+*.gpg
+
+# ログ
+*.log
+*.csv
+
+# ダウンロードした添付ファイル
+attachments/
+
+# 実行状態
+last_messages.json
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
