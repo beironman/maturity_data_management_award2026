@@ -38,9 +38,6 @@ def main():
     # 支社・営業所別集計出力
     output_by_summary(meisai_file, output_dir)
 
-    # タブ作成
-    #output_tab_data(output_file)
-
     # 取得ポイント集計
     #got_point_dict = collect_got_points(output_file)
 
