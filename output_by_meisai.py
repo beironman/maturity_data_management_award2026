@@ -1,6 +1,13 @@
 #
 # 支社・営業所別明細出力
 #
+# 支社・営業所別明細の項目名
+MEISAI_ITEM_ROW = [
+    "社員番号",
+    "氏名",
+    "契約日",
+    ...
+]
 def output_by_meisai(output_file, output_dir):
 
     import pandas as pd
@@ -9,14 +16,14 @@ def output_by_meisai(output_file, output_dir):
     # 項目行
     item_row = [
         # ここに項目名を記述
+        "社員番号",
+        "氏名","ﾌﾘｶﾞﾅ","生年月日","所属","入社年月日","退職年月日","社保加入区分","雇用保険区分","所属","社員","役職","配属","勤務年数","年齢","ポイント","目標P","達成率","A",
+        "満期","契約者名","V","W","証券","種目","社員番号","所属","担当者","契約年数","契約期間","支払方法","月額","年額","計上","ポイント","実績表","落ち"
     ]
 
     # CSV 読み込み（項目行なし）
-    df = pd.read_csv(
-        output_file,
-        header=None,
-        encoding='utf-8'
-    )
+    #df = pd.read_csv(output_file, header=None, encoding='utf-8')
+    df = pd.read_csv(output_file, header=None, encoding='cp932')
 
     # M列（配属 12）→ A列（社員番号 0）の順で安定ソート
     df = df.sort_values(
