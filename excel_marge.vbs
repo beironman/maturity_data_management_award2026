@@ -5,7 +5,7 @@ Set xl = CreateObject("Excel.Application")
 xl.Visible = False
 
 Set wbNew = xl.Workbooks.Add
-wbNew.Worksheets(1).Delete
+'wbNew.Worksheets(1).Delete
 
 Set fso = CreateObject("Scripting.FileSystemObject")
 ' フォルダ指定
@@ -17,7 +17,8 @@ Set folder = fso.GetFolder(folderPath)
 For Each file In folder.Files
     If LCase(fso.GetExtensionName(file.Name)) = "xlsx" Then
         Set wbSrc = xl.Workbooks.Open(file.Path)
-        wbSrc.Worksheets(1).Copy After:=wbNew.Sheets(wbNew.Sheets.Count)
+        'wbSrc.Worksheets(1).Copy After:=wbNew.Sheets(wbNew.Sheets.Count)
+        Call wbSrc.Worksheets(1).Copy(, wbNew.Sheets(wbNew.Sheets.Count))
         wbNew.Sheets(wbNew.Sheets.Count).Name = fso.GetBaseName(file.Name)
         wbSrc.Close False
     End If
