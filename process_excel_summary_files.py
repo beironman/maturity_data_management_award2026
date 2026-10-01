@@ -3,10 +3,10 @@ import re
 from openpyxl import load_workbook
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 
-def process_excel_files(target_dir: str):
+def process_excel_summary_files(target_dir: str):
     # 数字で始まる Excel ファイルを抽出
     excel_files = sorted(
-        [f for f in os.listdir(target_dir) if re.match(r"^\d+.*\.xlsx$", f)]
+        [f for f in os.listdir(target_dir) if re.match(r"^\d+.*（所属）\.xlsx$", f)]
     )
 
     for filename in excel_files:
@@ -20,11 +20,11 @@ def process_excel_files(target_dir: str):
         # セル色設定
         apply_color_settings(ws)
 
-        # 太字設定
+        # 罫線設定
         last_row = apply_border_settings(ws)
 
-        # 罫線設定
-        apply_border_settings(ws)
+        # 太字設定
+        apply_bold_settings(ws)
 
         # ヘッダ＆フッタ補正
         apply_alignment_corrections(ws, last_row)
@@ -44,14 +44,14 @@ def apply_basic_settings(ws):
         ws.column_dimensions[col].width = 19.38
 
     # 行高 30
-    for row in range(1, 200):  # 適度に広め
+    for row in range(1, 250):  # 適度に広め
         ws.row_dimensions[row].height = 30
 
     # フォント・配置
     font = Font(name="游ゴシック", size=15)
     align = Alignment(horizontal="center", vertical="center")
 
-    for row in ws.iter_rows(min_row=1, max_row=200, min_col=1, max_col=9):
+    for row in ws.iter_rows(min_row=1, max_row=250, min_col=1, max_col=9):
         for cell in row:
             cell.font = font
             cell.alignment = align
@@ -64,7 +64,7 @@ def apply_bold_settings(ws):
             cell.font = cell.font.copy(bold=True)
 
     # B列を太字（B6除く）
-    for row in range(1, 200):
+    for row in range(1, 250):
         if row == 6:
             continue
         ws[f"B{row}"].font = ws[f"B{row}"].font.copy(bold=True)
@@ -94,7 +94,7 @@ def apply_alignment_corrections(ws, last_border_row):
     left_align = Alignment(horizontal="left", vertical="center")
 
     # A2:D2 → 18P + 左寄せ
-    font18 = Font(name="游ゴシック", size=18)
+    font18 = Font(name="游ゴシック", size=18, bold=True)
     for cell in ws["A2":"D2"][0]:
         cell.font = font18
         cell.alignment = left_align
@@ -114,7 +114,7 @@ def apply_alignment_corrections(ws, last_border_row):
             cell.alignment = left_align
 
     # B列は左寄せ（B6除く）
-    for row in range(1, 200):
+    for row in range(1, 250):
         if row == 6:
             continue
         ws[f"B{row}"].alignment = left_align
@@ -197,6 +197,6 @@ def apply_row_color_rules(ws):
         # --- O列（社保）判定：O列に色付け ---
         o_val = ws[f"O{row}"].value
         if o_val == 0:
-            ws[f"O{row}"].fill = PatternFill("solid", fgColor="FFCCFF")
+            ws[f"C{row}"].fill = PatternFill("solid", fgColor="FFCCFF")
 
         row += 1

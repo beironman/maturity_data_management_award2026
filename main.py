@@ -5,7 +5,9 @@ import configparser
 from input_file_data import input_file_data           # 満期管理の全明細 
 from output_by_meisai import output_by_meisai         # 支社・営業所別明細
 from output_by_summary import output_by_summary       # 支社・営業所別集計
-from process_excel_files import process_excel_files   # EXCEL 整形 
+from process_excel_meisai_files import process_excel_meisai_files   # EXCEL 整形 
+from process_excel_summary_files import process_excel_summary_files   # EXCEL 整形 
+#from merge_excels_to_new_file import merge_excels_to_new_file
 
 def main():
     config = configparser.ConfigParser()
@@ -25,7 +27,6 @@ def main():
 
     # 社員名簿に対し満期管理から契約を取得し left join
     # 始期日迄の１年分出力 12/01 ~ 11/30
-    #input_file_data(input_file, contract_tab, member_tab, contract_file, member_file, end_date)
     input_file_data(input_file, contract_tab, member_tab, contract_file, member_file, meisai_file, end_date)
 
     # 支社・営業所別明細出力
@@ -34,8 +35,14 @@ def main():
     # 支社・営業所別集計出力
     output_by_summary(meisai_file, output_dir, end_date)
 
+    # 明細表作成
+    process_excel_meisai_files(output_dir)
+
     # 集計表作成
-    process_excel_files(output_dir)
+    process_excel_summary_files(output_dir)
+
+    # 集計表・明細表マージ
+    #merge_excels_to_new_file(output_dir, output_file)
 
     # 「ベクトル賞」「未達成部署・営業所」ブロック分け
     #decorate_header_tabs(output_file, campaign_year)

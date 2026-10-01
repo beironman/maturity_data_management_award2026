@@ -9,19 +9,19 @@ def input_file_data(input_file,
     #
     df_contract = pd.read_excel(input_file, sheet_name=contract_tab, header=None)
 
-    # I列（index=8）を A列（index=0）へコピー
+    # I 社員番号（index=8）を A 社員番号（index=0）へコピー
     df_contract[0] = df_contract[8]
 
     # 必要な列だけ抽出（最初の20列 1-20を取得）
     df_contract = df_contract.iloc[:, :20]
 
-    # A列（index=0）が社員番号 → 項目行除去（数字で始まらない行を除外）
+    # A 社員番号（index=0）が社員番号 → 項目行除去（数字で始まらない行を除外）
     df_contract = df_contract[df_contract[0].astype(str).str.match(r"^\d+")]
 
-    # C列（index=2）を日付変換
+    # C 始期日（index=2）を日付変換
     df_contract[2] = pd.to_datetime(df_contract[2], errors='coerce').dt.strftime('%Y-%m-%d')
 
-    # 社員番号（index=0）を文字列に統一
+    # A 社員番号（index=0）を文字列に統一
     df_contract[0] = df_contract[0].astype(str)
 
     # ソート
@@ -37,16 +37,13 @@ def input_file_data(input_file,
     df_member = pd.read_excel(input_file, sheet_name=member_tab, header=None)
     start_date = pd.to_datetime(end_date) - pd.DateOffset(years=1)
 
-    # J列（index=9）を E列（index=4）へコピー
-    #df_member[4] = df_member[9]
-
     # 必要な列だけ抽出（最初の18列 1-18を取得）
     df_member = df_member.iloc[:, :18]
 
     # A列（index=0）が社員番号 → 項目行除去
     df_member = df_member[df_member[0].astype(str).str.match(r"^\d+")]
 
-    # D/F/G列（index=3,5,6）を日付変換 4は除外
+    # D 生年月日/F 入社年月日/G 退職年月日（index=3,5,6）を日付変換 4は除外
     for col in [3, 5, 6]:
         df_member[col] = pd.to_datetime(df_member[col], errors='coerce').dt.strftime('%Y-%m-%d')
 

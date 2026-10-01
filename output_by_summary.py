@@ -23,7 +23,7 @@ def output_by_summary(output_file, output_dir, end_date):
     )
 
     # ============================================================
-    # 配属(M=12) → 社員番号(A=0) の順で安定ソート
+    # 配属(K=10) → 社員番号(A=0) の順で安定ソート
     # ============================================================
 
     df = df.sort_values(
@@ -31,51 +31,7 @@ def output_by_summary(output_file, output_dir, end_date):
         kind="stable"
     ).reset_index(drop=True)
 
-    # ============================================================
-    # 項目行
-    # ============================================================
-    # 項目入替前
-    # item_row = [
-    #     "社員番号",        # A
-    #     "氏名",            # B
-    #     "ﾌﾘｶﾞﾅ",           # C
-    #     "生年月日",        # D
-    #     "所属",            # E
-    #     "入社年月日",      # F
-    #     "退職年月日",      # G
-    #     "社保加入区分",    # H
-    #     "雇用保険区分",    # I
-    #     "所属",            # J
-    #     "社員",            # K
-    #     "役職",            # L
-    #     "配属",            # M
-    #     "勤務年数",        # N
-    #     "年齢",            # O
-    #     "ポイント",        # P
-    #     "目標P",           # Q
-    #     "達成率",          # R
-    #     "@社員",           # S
-    #     "@役職",           # T
-    #     "@実績",           # U
-    #     "@１年未満",       # V
-    #     "@対象",           # W
-    #     "証券",            # X
-    #     "種目",            # Y
-    #     "社員番号",        # Z
-    #     "所属",            # AA
-    #     "担当者",          # AB
-    #     "契約年数",        # AC
-    #     "契約期間",        # AD
-    #     "支払方法",        # AE
-    #     "月額",            # AF
-    #     "年額",            # AG
-    #     "計上",            # AH
-    #     "ポイント",        # AI
-    #     "実績表",          # AJ
-    #     "落ち"             # AK
-    # ]
-
-    # 項目入替後
+    # 項目名
     item_row = [
         "社員番号",
         "氏名",
@@ -108,7 +64,7 @@ def output_by_summary(output_file, output_dir, end_date):
 
         header2 = [None] * 37
         header2[0] = "令和８年度"
-        header2[2] = dept
+        header2[1] = dept
         header2[5] = "主任"
         header2[6] = "課長"
         header2[7] = "所長"
@@ -173,7 +129,7 @@ def output_by_summary(output_file, output_dir, end_date):
     # 日付処理
     # ============================================================
 
-    def calc_year_month(start, end):
+    def calc_year_month(start, end, year_unit="年"):
         """
         start ～ end の経過期間を
         「○年○ヶ月」に変換する。
@@ -211,13 +167,15 @@ def output_by_summary(output_file, output_dir, end_date):
         years = months_total // 12
         months = months_total % 12
 
-        if years == 0:
-            return f"{months}ヶ月"
+        if year_unit == "歳":
+            if months == 0:
+                return f"{years}歳"
+            return f"{years}歳{months}ヶ月"
 
-        if months == 0:
-            return f"{years}年"
-
-        return f"{years}年{months}ヶ月"
+        else:
+            if months == 0:
+                return f"{years}年"
+            return f"{years}年{months}ヶ月"
 
     # ============================================================
     # エラー行
@@ -271,6 +229,9 @@ def output_by_summary(output_file, output_dir, end_date):
             if position in ["所長"]:
                 q_val = 10
                 t_val = "所長"
+            elif position in ["営業次長"]:
+                q_val = 10
+                t_val = "次長"
             elif position in ["営業課長"]:
                 q_val = 10
                 t_val = "課長"
@@ -338,7 +299,8 @@ def output_by_summary(output_file, output_dir, end_date):
 
             result[13] = calc_year_month(
                 join_date,
-                end_date
+                end_date,
+                "年"
             )
 
             # ----------------------------------------------------
@@ -347,7 +309,8 @@ def output_by_summary(output_file, output_dir, end_date):
 
             result[14] = calc_year_month(
                 birth_date,
-                end_date
+                end_date,
+                "歳"
             )
 
             # ----------------------------------------------------
@@ -434,10 +397,10 @@ def output_by_summary(output_file, output_dir, end_date):
             result[22] = 0
 
         # 社保未加入
-        if str(result[7]).strip() == "未加入":
+        if str(result[7]).strip() != "加入":
             result[22] = 0
             result[23] = 0 # 社保
-            result[16] = 0 # 目標P
+            #result[16] = 0 # 目標P
 
         # 配属左2桁 < 10 ＆ 取締役
         dept = str(result[12]).strip()
@@ -586,7 +549,7 @@ def output_by_summary(output_file, output_dir, end_date):
 
         filename = os.path.join(
             output_dir,
-            f"{dept}S.xlsx"
+            f"{dept}（所属）.xlsx"
         )
 
         pd.DataFrame(rows).to_excel(
