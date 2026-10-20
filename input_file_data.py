@@ -28,8 +28,8 @@ def input_file_data(input_file,
     df_contract = df_contract.sort_values(by=0, na_position='last')
 
     # CSV 出力
-    #df_contract.to_csv(contract_file, index=False, header=False, encoding='utf-8')
-    df_contract.to_csv(contract_file, index=False, header=False, encoding='cp932', errors='replace')
+    df_contract.to_csv(contract_file, index=False, header=False, encoding='utf-8-sig')
+    # df_contract.to_csv(contract_file, index=False, header=False, encoding='cp932', errors='replace')
 
     #
     # === 2) member（社員マスタ） ===
@@ -65,14 +65,14 @@ def input_file_data(input_file,
     df_member = df_member.sort_values(by=0, na_position='last')
 
     # CSV 出力
-    #df_member.to_csv(member_file, index=False, header=False, encoding='utf-8')
-    df_member.to_csv(member_file, index=False, header=False, encoding='cp932', errors='replace')
+    df_member.to_csv(member_file, index=False, header=False, encoding='utf-8-sig')
+    # df_member.to_csv(member_file, index=False, header=False, encoding='cp932', errors='replace')
 
     # === 3) join（社員番号＝index=0） ===
     df_join = df_member.merge(df_contract, on=0, how="left")
 
     # === 4) join 結果を CSV 出力 ===
-    #df_join.to_csv(output_join_file, index=False, header=False, encoding='utf-8')
-    df_join.to_csv(output_join_file, index=False, header=False, encoding='cp932', errors='replace')
+    df_join.to_csv(output_join_file, index=False, header=False, encoding='utf-8-sig')
+    # df_join.to_csv(output_join_file, index=False, header=False, encoding='cp932', errors='replace')
 
     return df_join

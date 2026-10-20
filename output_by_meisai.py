@@ -35,7 +35,8 @@ def output_by_meisai(output_file, output_dir):
     df = pd.read_csv(
         output_file,
         header=None,
-        encoding="cp932"
+        # encoding="cp932"
+        encoding="utf-8-sig"
     )
 
     # M列（配属 12）→ A列（社員番号 0）→ T列（満期日 19）の順で安定ソート
@@ -233,6 +234,7 @@ def output_by_meisai(output_file, output_dir):
             filename,
             index=False,
             header=False,
-            encoding="cp932",
+            # encoding="cp932",
+            encoding="utf-8-sig",
             errors="replace"
         )

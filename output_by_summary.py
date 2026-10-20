@@ -19,7 +19,8 @@ def output_by_summary(output_file, output_dir, end_date):
     df = pd.read_csv(
         output_file,
         header=None,
-        encoding="cp932"
+        # encoding="cp932"
+        encoding="utf-8-sig"
     )
 
     # ============================================================
@@ -314,15 +315,15 @@ def output_by_summary(output_file, output_dir, end_date):
             )
 
             # ----------------------------------------------------
-            # V：勤続1年未満フラグ
+            # V：勤続１年未満フラグ
             #
-            # end_dateの1年前より入社日が後なら1
+            # end_dateの１年前より入社日が後なら1
             # ----------------------------------------------------
 
             if not pd.isna(join_date) and join_date > one_year_ago:
-                result[21] = 1
+                result[21] = 1 # V：勤続１年未満
             else:
-                result[21] = 0
+                result[21] = 0 # V：勤続１年以上
 
             # ----------------------------------------------------
             # R：達成率
@@ -389,17 +390,17 @@ def output_by_summary(output_file, output_dir, end_date):
 
         # 勤続1年未満
         if result[21] == 1:
-            result[22] = 0
+            result[22] = 0 # W：対象人数
             result[16] = 0 # 目標P
 
         # 退職者
         if not pd.isna(retirement_date):
-            result[22] = 0
+            result[22] = 0 # W：対象人数
 
         # 社保未加入
         if str(result[7]).strip() != "加入":
-            result[22] = 0
-            result[23] = 0 # 社保
+            result[22] = 0 # W：対象人数
+            result[23] = 0 # X：社保加入
             #result[16] = 0 # 目標P
 
         # 配属左2桁 < 10 ＆ 取締役

@@ -1,0 +1,15 @@
+[files]
+input_dir = INPUT_DIR 
+input_file = INPUT_FILE.xlsx
+contract_tab = 202611
+#member_tab = Member（営業）
+member_tab = Member
+contract_file = contract.csv
+member_file = member.csv
+meisai_file = meisai.csv
+output_file = OUTPUT_FILE.xlsx
+output_dir = OUTPUT_DIR 
+
+[settings]
+end_date = 2026/11/30
+send_result = no
