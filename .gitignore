@@ -8,6 +8,7 @@ myenv/
 
 # 環境変数 Secret / credential files
 *.ini
+*.lua
 *.env
 *.age
 *.gpg

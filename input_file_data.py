@@ -1,35 +1,120 @@
 import pandas as pd
 
-def input_file_data(input_file,
-                    contract_tab, member_tab,
-                    contract_file, member_file,
-                    output_join_file, end_date):
+def input_file_data(input_file, contract_tab, member_tab, contract_file, member_file, output_join_file, error_file, end_date):
     #
     # === 1) contract（満期管理） ===
     #
-    df_contract = pd.read_excel(input_file, sheet_name=contract_tab, header=None)
+    df_contract = pd.read_excel(
+        input_file,
+        sheet_name=contract_tab,
+        header=None
+    )
 
-    # I 社員番号（index=8）を A 社員番号（index=0）へコピー
+    # I列 社員番号（index=8）を A列（index=0）へコピー
     df_contract[0] = df_contract[8]
 
-    # 必要な列だけ抽出（最初の20列 1-20を取得）
+    # 必要な列だけ抽出（A～T列）
     df_contract = df_contract.iloc[:, :20]
 
-    # A 社員番号（index=0）が社員番号 → 項目行除去（数字で始まらない行を除外）
-    df_contract = df_contract[df_contract[0].astype(str).str.match(r"^\d+")]
+    #
+    # エラーデータ格納用
+    #
+    error_list = []
 
-    # C 始期日（index=2）を日付変換
-    df_contract[2] = pd.to_datetime(df_contract[2], errors='coerce').dt.strftime('%Y-%m-%d')
+    # ---------------------------------------------------
+    # 社員番号エラー
+    # ---------------------------------------------------
+    emp_mask = df_contract[0].astype(str).str.match(r"^\d+")
 
-    # A 社員番号（index=0）を文字列に統一
+    df_emp_error = df_contract[~emp_mask].copy()
+
+    if not df_emp_error.empty:
+        df_emp_error["ERROR"] = "社員番号不正"
+        error_list.append(df_emp_error)
+
+    # 正常データのみ残す
+    df_contract = df_contract[emp_mask].copy()
+
+    # ---------------------------------------------------
+    # 満期日変換
+    # ---------------------------------------------------
+    df_contract[2] = pd.to_datetime(
+        df_contract[2],
+        errors="coerce"
+    )
+
+    # 判定日
+    target_date = pd.to_datetime(end_date)
+
+    # ---------------------------------------------------
+    # 満期日エラー
+    # ---------------------------------------------------
+    date_error_mask = (
+        df_contract[2].isna() |
+        (df_contract[2] > target_date)
+    )
+
+    df_date_error = df_contract[date_error_mask].copy()
+
+    if not df_date_error.empty:
+
+        df_date_error["ERROR"] = ""
+
+        # 日付不正・空欄
+        df_date_error.loc[
+            df_date_error[2].isna(),
+            "ERROR"
+        ] = "満期日未設定または日付不正"
+
+        # 指定日以降
+        df_date_error.loc[
+            df_date_error[2] >= target_date,
+            "ERROR"
+        ] = (
+            f"満期日が"
+            f"{target_date.strftime('%Y-%m-%d')}"
+            f"以降"
+        )
+
+        error_list.append(df_date_error)
+
+    # 正常データのみ残す
+    df_contract = df_contract[~date_error_mask].copy()
+
+    # ---------------------------------------------------
+    # エラーファイル出力
+    # ---------------------------------------------------
+    if error_list:
+
+        df_error = pd.concat(
+            error_list,
+            ignore_index=True
+        )
+
+        df_error.to_csv(
+            error_file,
+            index=False,
+            encoding="utf-8-sig"
+        )
+
+    # ---------------------------------------------------
+    # CSV出力用に日付文字列へ変換
+    # ---------------------------------------------------
+    df_contract[2] = df_contract[2].dt.strftime(
+        "%Y-%m-%d"
+    )
+
+    # 社員番号を文字列化
     df_contract[0] = df_contract[0].astype(str)
 
     # ソート
-    df_contract = df_contract.sort_values(by=0, na_position='last')
+    df_contract = df_contract.sort_values(
+        by=0,
+        na_position="last"
+    )
 
-    # CSV 出力
-    df_contract.to_csv(contract_file, index=False, header=False, encoding='utf-8-sig')
-    # df_contract.to_csv(contract_file, index=False, header=False, encoding='cp932', errors='replace')
+    # 正常データ出力
+    df_contract.to_csv(contract_file, index=False, header=False, encoding="utf-8-sig")
 
     #
     # === 2) member（社員マスタ） ===

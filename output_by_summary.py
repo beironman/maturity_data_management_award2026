@@ -38,7 +38,7 @@ def output_by_summary(output_file, output_dir, end_date):
         "氏名",
         "所属",
         "入社年月日",
-        "勤務",
+        "勤続",
         "年齢",
         "ポイント",
         "目標P",

@@ -44,14 +44,14 @@ def apply_basic_settings(ws):
         ws.column_dimensions[col].width = 19.38
 
     # 行高 30
-    for row in range(1, 250):  # 適度に広め
+    for row in range(1, 500):  # 適度に広め
         ws.row_dimensions[row].height = 30
 
     # フォント・配置
     font = Font(name="游ゴシック", size=15)
     align = Alignment(horizontal="center", vertical="center")
 
-    for row in ws.iter_rows(min_row=1, max_row=250, min_col=1, max_col=9):
+    for row in ws.iter_rows(min_row=1, max_row=500, min_col=1, max_col=9):
         for cell in row:
             cell.font = font
             cell.alignment = align
@@ -64,7 +64,7 @@ def apply_bold_settings(ws):
             cell.font = cell.font.copy(bold=True)
 
     # B列を太字（B6除く）
-    for row in range(1, 250):
+    for row in range(1, 500):
         if row == 6:
             continue
         ws[f"B{row}"].font = ws[f"B{row}"].font.copy(bold=True)
@@ -114,7 +114,7 @@ def apply_alignment_corrections(ws, last_border_row):
             cell.alignment = left_align
 
     # B列は左寄せ（B6除く）
-    for row in range(1, 250):
+    for row in range(1, 500):
         if row == 6:
             continue
         ws[f"B{row}"].alignment = left_align
