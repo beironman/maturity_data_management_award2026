@@ -2,6 +2,7 @@ import os
 import re
 from openpyxl import load_workbook
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
+from special_rules_2026 import apply_special_rules_2026_shozoku
 
 def process_excel_summary_files(target_dir: str):
     # 数字で始まる Excel ファイルを抽出
@@ -34,6 +35,9 @@ def process_excel_summary_files(target_dir: str):
 
         # 行単位判定
         apply_row_color_rules(ws)
+
+        # 2026年度限定補正
+        apply_special_rules_2026_shozoku(ws)
 
         wb.save(filepath)
         print(f"{filename} を処理しました")

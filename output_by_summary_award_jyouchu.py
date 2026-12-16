@@ -1,7 +1,7 @@
 #
 # 支社・営業所別集計出力
 #
-def output_by_summary3(output_file, output_dir, end_date):
+def output_by_summary_award_jyouchu(output_file, output_dir, end_date):
 
     import pandas as pd
     import os
@@ -16,38 +16,32 @@ def output_by_summary3(output_file, output_dir, end_date):
     one_year_ago = end_date - pd.DateOffset(years=1)
 
     # CSV 読み込み（項目行なし）
-    df = pd.read_csv(
-        output_file,
-        header=None,
-        # encoding="cp932"
-        encoding="utf-8-sig"
-    )
+    df = pd.read_csv(output_file, header=None, encoding="utf-8-sig")
 
     # ============================================================
-    # 社員番号(A=0) の順で安定ソート
+    # 対象抽出（集計のために社員番号順で安定ソート）
+    # 役職 == "所長" or "営業次長" or "営業課長"
     # ============================================================
-
-    # df = df.sort_values(
-    #     by=[12, 0],
-    #     kind="stable"
-    # ).reset_index(drop=True)
     df = (
-        df[df.iloc[:, 10] == "嘱託社員"]
+        df[
+            df.iloc[:, 9]
+            .astype(str)
+            .str.contains("常駐", na=False)
+        ]
         .sort_values(by=[0], kind="stable")
         .reset_index(drop=True)
     )
 
     # 項目名
     item_row = [
+        "順位",
         "社員番号",
         "氏名",
         "所属",
-        "入社年月日",
-        "勤続",
-        "年齢",
-        "ポイント",
+        "取得ポイント",
         "目標P",
         "達成率",
+        "勤続年数",
         "@社員",
         "@役職",
         "@実績",
@@ -55,6 +49,7 @@ def output_by_summary3(output_file, output_dir, end_date):
         "@対象人数",
         "@社保加入",
     ]
+
     # ============================================================
     # ヘッダ
     # ============================================================
@@ -62,72 +57,18 @@ def output_by_summary3(output_file, output_dir, end_date):
     def make_header(dept):
 
         header1 = [None] * 37
-        header1[0] = "令和８年度　冬賞与 (嘱託社員)"
-        header1[4] = "実績0"
-        header1[5] = "目標未達成"
-        header1[6] = "入社１年未満"
-        header1[7] = "入社１年未満で達成"
-        header1[8] = "社保未加入"
-
+        header1[1] = "令和８年度 生・損保キャンペーン表彰（個人の部）"
         header2 = [None] * 37
-        #header2[0] = "令和８年度"
-        header2[1] = dept
-        header2[5] = "主任"
-        header2[6] = "課長"
-        header2[7] = "所長"
-        header2[8] = "次長"
-
         header3 = [None] * 37
-        # header3[0] = (
-        #     "令和８年度の損保キャンペーン実績について、"
-        #     "下記内容を確認しました"
-        # )
-
+        header3[0] = "常駐職"
+        header3[1] = "※ 達成率が同じ場合、入社が新しい順に順位をつけております。"
         header4 = [None] * 37
-        # header4[0] = "日付：令和８年　　月　　日　所属長："
-
-        # 6行目は現時点では空行
-        # header5 = [None] * 37
-
-        # header6 = [None] * 37
 
         return [
             header1,
             header2,
-            header3
-        ]
-
-    # ============================================================
-    # フッタ
-    # ============================================================
-
-    def make_footer():
-
-        footer1 = [None] * 37
-        footer1[0] = (
-            "※　入社1年未満・休職中・退職者・社保未加入者は"
-            "対象人数に含めませんが、取得ポイントには含めます。"
-        )
-
-        footer2 = [None] * 37
-        footer2[0] = (
-            "※　取締役は対象人数及び取得ポイントに含めません"
-        )
-
-        footer3 = [None] * 37
-        footer3[0] = (
-            "　　但し、フィールドの置賜・庄内に取締役がいる場合は"
-            "取締役の取得ポイントも支社へ含めます。"
-        )
-
-        # フッタ4行目
-        footer4 = [None] * 37
-
-        return [
-            footer1,
-            footer2,
-            footer3,
-            footer4
+            header3,
+            header4,
         ]
 
     # ============================================================
@@ -270,17 +211,17 @@ def output_by_summary3(output_file, output_dir, end_date):
 
         join_date = pd.to_datetime(
             result[5],
-            errors="coerce"
+            errors="coerce",
         )
 
         birth_date = pd.to_datetime(
             result[3],
-            errors="coerce"
+            errors="coerce",
         )
 
         retirement_date = pd.to_datetime(
             result[6],
-            errors="coerce"
+            errors="coerce",
         )
 
         # --------------------------------------------------------
@@ -305,7 +246,7 @@ def output_by_summary3(output_file, output_dir, end_date):
             result[13] = calc_year_month(
                 join_date,
                 end_date,
-                "年"
+                "年",
             )
 
             # ----------------------------------------------------
@@ -315,7 +256,7 @@ def output_by_summary3(output_file, output_dir, end_date):
             result[14] = calc_year_month(
                 birth_date,
                 end_date,
-                "歳"
+                "歳",
             )
 
             # ----------------------------------------------------
@@ -325,9 +266,9 @@ def output_by_summary3(output_file, output_dir, end_date):
             # ----------------------------------------------------
 
             if not pd.isna(join_date) and join_date > one_year_ago:
-                result[21] = 1 # V：勤続１年未満
+                result[21] = 1  # V：勤続１年未満
             else:
-                result[21] = 0 # V：勤続１年以上
+                result[21] = 0  # V：勤続１年以上
 
             # ----------------------------------------------------
             # R：達成率
@@ -335,12 +276,12 @@ def output_by_summary3(output_file, output_dir, end_date):
 
             p_val = pd.to_numeric(
                 result[15],
-                errors="coerce"
+                errors="coerce",
             )
 
             q_val = pd.to_numeric(
                 result[16],
-                errors="coerce"
+                errors="coerce",
             )
 
             if pd.isna(q_val) or q_val == 0:
@@ -354,18 +295,11 @@ def output_by_summary3(output_file, output_dir, end_date):
 
         # --------------------------------------------------------
         # U：実績
-        #
-        # R = 0                  → 0
-        # 0 < R < 100%           → 1
-        # R >= 100%              → 2
-        # R >= 100% & V = 1      → 3
-        #
-        # ※ Rは内部的には 1.0 = 100%
         # --------------------------------------------------------
 
         r_val = pd.to_numeric(
             result[17],
-            errors="coerce"
+            errors="coerce",
         )
 
         v_val = result[21]
@@ -381,12 +315,13 @@ def output_by_summary3(output_file, output_dir, end_date):
                 result[20] = 2
         else:
             result[20] = 1
+
         # 勤続１年未満は実績不要
         if v_val == 1:
             result[20] = None
 
         # --------------------------------------------------------
-        # W：対象人数　その他微調整
+        # W：対象人数 その他微調整
         # --------------------------------------------------------
 
         result[22] = 1  # W：対象人数
@@ -394,18 +329,17 @@ def output_by_summary3(output_file, output_dir, end_date):
 
         # 勤続1年未満
         if result[21] == 1:
-            result[22] = 0 # W：対象人数
-            result[16] = 0 # 目標P
+            result[22] = 0  # W：対象人数
+            result[16] = 0  # 目標P
 
         # 退職者
         if not pd.isna(retirement_date):
-            result[22] = 0 # W：対象人数
+            result[22] = 0  # W：対象人数
 
         # 社保未加入
         if str(result[7]).strip() != "加入":
-            result[22] = 0 # W：対象人数
-            result[23] = 0 # X：社保加入
-            #result[16] = 0 # 目標P
+            result[22] = 0  # W：対象人数
+            result[23] = 0  # X：社保加入
 
         # 配属左2桁 < 10 ＆ 取締役
         dept = str(result[12]).strip()
@@ -465,107 +399,48 @@ def output_by_summary3(output_file, output_dir, end_date):
             processed_rows.append(processed)
 
     # ============================================================
-    # 配属ごとに出力
+    # 達成率順にソート＆順位付与
     # ============================================================
-
     processed_df = pd.DataFrame(
         processed_rows,
-        columns=range(37)
+        columns=range(37),
     )
 
-    # for dept, dept_df in processed_df.groupby(
-    #     12,
-    #     sort=False
-    # ):
+    if not processed_df.empty:
+        ach_series = pd.to_numeric(processed_df[17], errors="coerce")
+        join_series = pd.to_datetime(processed_df[5], errors="coerce")
 
-    #     rows = []
+        # 達成率の降順、同率なら入社日が新しい順（降順）、最後に社員番号昇順で安定ソート
+        sort_helper = pd.DataFrame({
+            "_ach": ach_series,
+            "_join": join_series,
+            "_emp": processed_df[0].astype(str),
+        })
+        sorted_idx = sort_helper.sort_values(
+            by=["_ach", "_join", "_emp"],
+            ascending=[False, False, True],
+            na_position="last",
+            kind="stable",
+        ).index
 
-    #     # ヘッダ6行
-    #     rows.extend(make_header(dept))
+        processed_df = processed_df.loc[sorted_idx].reset_index(drop=True)
 
-    #     # 項目行
-    #     rows.append(item_row.copy())
+        # 達成率がある人のみ順位を計算（同率は同順位・次順位はスキップ）
+        valid_ach = pd.to_numeric(processed_df[17], errors="coerce")
+        ranks = valid_ach.rank(method="min", ascending=False)
 
-    #     # 出力列の順番
-    #     output_columns = [
-    #         0, 1, 9, 5, 13, 14, 15, 16,
-    #         17, 18, 19, 20, 21, 22, 23
-    #     ]
+        # 達成率が空欄の人全員に「最終順位」を付ける
+        last_rank = int(ranks.max()) + 1
+        rank_values = [
+            int(r) if not pd.isna(r) else last_rank
+            for r in ranks
+        ]
+    else:
+        rank_values = []
 
-    #     # 明細
-    #     dept_rows = dept_df.values.tolist()
-
-    #     # 列を入れ替え
-    #     dept_rows = [
-    #         [row[i] for i in output_columns]
-    #         for row in dept_rows
-    #     ]
-
-    #     rows.extend(dept_rows)
-
-    #     # --------------------------------------------------------
-    #     # 配属単位の集計
-    #     # --------------------------------------------------------
-
-    #     sum_p = pd.to_numeric(
-    #         dept_df[15],
-    #         errors="coerce"
-    #     ).fillna(0).sum()
-
-    #     sum_q = pd.to_numeric(
-    #         dept_df[16],
-    #         errors="coerce"
-    #     ).fillna(0).sum()
-
-    #     # --------------------------------------------------------
-    #     # 配属総合計行
-    #     # --------------------------------------------------------
-
-    #     total_row = [None] * 37
-
-    #     # P：取得ポイント合計
-    #     total_row[6] = sum_p
-
-    #     # Q：目標P合計
-    #     total_row[7] = sum_q
-
-    #     # R：達成率
-    #     if sum_q != 0:
-    #         total_row[8] = sum_p / sum_q
-    #     else:
-    #         total_row[8] = None
-
-    #     # W：対象人数合計
-    #     total_row[13] = pd.to_numeric(
-    #         dept_df[22],
-    #         errors="coerce"
-    #     ).fillna(0).sum()
-
-    #     rows.append(total_row)
-    #     # --------------------------------------------------------
-    #     # フッタ4行
-    #     # --------------------------------------------------------
-
-    #     rows.extend(make_footer())
-
-    #     # --------------------------------------------------------
-    #     # Excel出力
-    #     # --------------------------------------------------------
-
-    #     filename = os.path.join(
-    #         output_dir,
-    #         f"{dept}（所属）.xlsx"
-    #     )
-
-    #     pd.DataFrame(rows).to_excel(
-    #         filename,
-    #         index=False,
-    #         header=False
-    #     )
     # ============================================================
     # 全社出力
     # ============================================================
-
     rows = []
 
     # ヘッダ
@@ -574,19 +449,15 @@ def output_by_summary3(output_file, output_dir, end_date):
     # 項目行
     rows.append(item_row.copy())
 
-    # 出力列の順番
+    # 出力列の順番（A列の順位は先頭で付与）
     output_columns = [
-        0, 1, 9, 5, 13, 14, 15, 16,
-        17, 18, 19, 20, 21, 22, 23
+        0, 1, 9, 15, 16, 17, 13
     ]
 
-    # 明細
-    detail_rows = processed_df.values.tolist()
-
-    # 列を入れ替え
+    # 明細（A列に順位を追加）
     detail_rows = [
-        [row[i] for i in output_columns]
-        for row in detail_rows
+        [rank_values[idx]] + [row[i] for i in output_columns]
+        for idx, row in enumerate(processed_df.values.tolist())
     ]
 
     rows.extend(detail_rows)
@@ -597,12 +468,12 @@ def output_by_summary3(output_file, output_dir, end_date):
 
     sum_p = pd.to_numeric(
         processed_df[15],
-        errors="coerce"
+        errors="coerce",
     ).fillna(0).sum()
 
     sum_q = pd.to_numeric(
         processed_df[16],
-        errors="coerce"
+        errors="coerce",
     ).fillna(0).sum()
 
     # --------------------------------------------------------
@@ -626,16 +497,10 @@ def output_by_summary3(output_file, output_dir, end_date):
     # W：対象人数
     total_row[13] = pd.to_numeric(
         processed_df[22],
-        errors="coerce"
+        errors="coerce",
     ).fillna(0).sum()
 
     rows.append(total_row)
-
-    # --------------------------------------------------------
-    # フッタ
-    # --------------------------------------------------------
-
-    rows.extend(make_footer())
 
     # --------------------------------------------------------
     # Excel出力
@@ -643,13 +508,13 @@ def output_by_summary3(output_file, output_dir, end_date):
 
     filename = os.path.join(
         output_dir,
-        "00_嘱託社員最終版（精査中）.xlsx"
+        "00_常駐職（個人の部）.xlsx",
     )
 
     pd.DataFrame(rows).to_excel(
         filename,
         index=False,
-        header=False
+        header=False,
     )
 
     # ============================================================
@@ -660,11 +525,11 @@ def output_by_summary3(output_file, output_dir, end_date):
 
         filename = os.path.join(
             output_dir,
-            "error_department_summary.xlsx"
+            "error_department_summary.xlsx",
         )
 
         pd.DataFrame(error_rows).to_excel(
             filename,
             index=False,
-            header=False
+            header=False,
         )

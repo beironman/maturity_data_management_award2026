@@ -4,9 +4,9 @@ from datetime import datetime
 from openpyxl import load_workbook
 from openpyxl.worksheet.pagebreak import Break
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
-from special_rules_2026 import apply_special_rules_2026
+from special_rules_2026 import apply_special_rules_2026_bonus
 
-def process_excel_summary_files2(target_dir: str):
+def process_excel_summary_files_bonus(target_dir: str):
     # 数字で始まる Excel ファイルを抽出
     excel_files = sorted(
         [f for f in os.listdir(target_dir) if re.match(r"^\d+.*（精査中）\.xlsx$", f)]
@@ -45,7 +45,7 @@ def process_excel_summary_files2(target_dir: str):
         apply_page_breaks(ws)
 
         # 2026年度限定補正
-        apply_special_rules_2026(ws)
+        apply_special_rules_2026_bonus(ws)
 
         wb.save(filepath)
         print(f"{filename} を処理しました")

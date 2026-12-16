@@ -1,4 +1,5 @@
 import pandas as pd
+from special_rules_2026 import apply_special_rules_2026_member
 
 def input_file_data(input_file, contract_tab, member_tab, contract_file, member_file, output_join_file, error_file, end_date):
     #
@@ -142,6 +143,9 @@ def input_file_data(input_file, contract_tab, member_tab, contract_file, member_
     # ・G列が空欄 → 残す
     # ・G列が start_date より後 → 残す
     df_member = df_member[g_dt.isna() | (g_dt > start_date)]
+
+    # 2026年度限定補正
+    apply_special_rules_2026_member(df_member)
 
     # 社員番号（index=0）を文字列に統一
     df_member[0] = df_member[0].astype(str)
